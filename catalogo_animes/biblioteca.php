@@ -1,0 +1,268 @@
+
+<?php
+require_once 'verifica_login.php';
+require_once 'conexao.php';
+require_once 'funcoes_anime.php';
+
+// Compatibilidade com diferentes nomes de conexão
+if (!isset($conn) && isset($conexao)) {
+    $conn = $conexao;
+}
+
+if (!isset($conn) && isset($mysqli)) {
+    $conn = $mysqli;
+}
+
+if (!isset($conn)) {
+    die('Erro: conexão com o banco de dados não encontrada.');
+}
+
+// Recebe os filtros
+$filtros = filtros_da_biblioteca($_GET);
+
+try {
+
+    // Consulta principal
+    $sql = 'SELECT
+                a.id,
+                a.titulo,
+                a.temporadas,
+                a.genero,
+                a.trailer_link,
+                a.sinopse,
+                a.imagem_capa,
+                e.nome AS estudio_nome
+            FROM animes a
+            INNER JOIN estudios e ON e.id = a.estudio_id
+            WHERE 1 = 1';
+
+    $tipos = '';
+    $params = array();
+
+    // Busca por título ou sinopse
+    if ($filtros['busca'] !== '') {
+
+        $sql .= ' AND (a.titulo LIKE ? OR a.sinopse LIKE ?)';
+
+        $termo = '%' . addcslashes($filtros['busca'], '%_\\') . '%';
+
+        $tipos .= 'ss';
+
+        $params[] = $termo;
+        $params[] = $termo;
+    }
+
+    // Filtro por estúdio
+    if ($filtros['estudio_id'] > 0) {
+
+        $sql .= ' AND a.estudio_id = ?';
+
+        $tipos .= 'i';
+
+        $params[] = $filtros['estudio_id'];
+    }
+
+    // Filtro por gênero
+    if ($filtros['genero'] !== '') {
+
+        $sql .= ' AND a.genero = ?';
+
+        $tipos .= 's';
+
+        $params[] = $filtros['genero'];
+    }
+
+    $sql .= ' ORDER BY a.titulo ASC';
+
+    // Prepara a consulta
+    $stmt = mysqli_prepare($conn, $sql);
+
+    if (!$stmt) {
+        throw new Exception(mysqli_error($conn));
+    }
+
+    // Vincula os parâmetros
+    if ($tipos !== '') {
+
+        $referencias = array();
+
+        foreach ($params as $chave => $valor) {
+            $referencias[$chave] = &$params[$chave];
+        }
+
+        mysqli_stmt_bind_param($stmt, $tipos, ...$referencias);
+    }
+
+    // Executa a consulta
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+
+    if (!$resultado) {
+        throw new Exception(mysqli_stmt_error($stmt));
+    }
+
+    $total = mysqli_num_rows($resultado);
+
+    // Busca os estúdios
+    $estudios = mysqli_query(
+        $conn,
+        'SELECT id, nome FROM estudios ORDER BY nome'
+    );
+
+    if (!$estudios) {
+        throw new Exception(mysqli_error($conn));
+    }
+
+} catch (Throwable $erro) {
+
+    error_log('Erro em biblioteca.php: ' . $erro->getMessage());
+
+    die('Erro ao consultar o banco de dados.');
+}
+
+// Verifica se existem filtros
+$tem_filtro = (
+    $filtros['busca'] !== '' ||
+    $filtros['estudio_id'] > 0 ||
+    $filtros['genero'] !== ''
+);
+
+// Mantém os filtros na edição
+$parametros_edicao = parametros_de_retorno($filtros);
+
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca de Animes | Catálogo de Animes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header>
+        <h1>Biblioteca de Animes</h1>
+        <p>Visualize e filtre todos os animes cadastrados.</p>
+        <nav>
+            <ul>
+                <li><a href="index.php">Início</a></li>
+                <li><a href="gerenciar_estudios.php">Gerenciar Estúdios</a></li>
+                <li><a href="gerenciar_animes.php">Gerenciar Animes</a></li>
+                <li><a href="biblioteca.php" class="link-ativo">Biblioteca de Animes</a></li>
+                <li><a href="logout.php">Sair</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <?php mostrar_mensagem(); ?>
+
+        <section>
+            <h2>Filtros</h2>
+            <form class="form-grade" action="biblioteca.php" method="get">
+                <p>
+                    <label for="busca">Busca geral:</label>
+                    <input type="search" id="busca" name="busca" value="<?php echo esc($filtros['busca']); ?>" placeholder="Título ou palavra-chave">
+                </p>
+
+                <p>
+                    <label for="filtro_estudio">Estúdio:</label>
+                    <select id="filtro_estudio" name="estudio_id">
+                        <option value="">Todos os estúdios</option>
+                        <?php while ($estudio = mysqli_fetch_assoc($estudios)): ?>
+                            <option value="<?php echo (int)$estudio['id']; ?>"<?php echo ($filtros['estudio_id'] === (int)$estudio['id']) ? ' selected' : ''; ?>>
+                                <?php echo esc($estudio['nome']); ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </p>
+
+                <p>
+                    <label for="filtro_genero">Gênero:</label>
+                    <select id="filtro_genero" name="genero">
+                        <option value="">Todos os gêneros</option>
+                        <?php foreach (lista_generos() as $genero): ?>
+                            <option value="<?php echo esc($genero); ?>"<?php echo ($filtros['genero'] === $genero) ? ' selected' : ''; ?>>
+                                <?php echo esc($genero); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+
+                <div class="acoes-form">
+                    <button type="submit">Filtrar</button>
+                    <a class="botao-cancelar" href="biblioteca.php">Limpar filtros</a>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Animes Cadastrados</h2>
+            <p class="info-resultado">
+                <?php echo $total; ?> anime(s) encontrado(s)<?php echo $tem_filtro ? ' com os filtros aplicados' : ''; ?>.
+            </p>
+
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Capa</th>
+                            <th>Título</th>
+                            <th>Estúdio</th>
+                            <th>Gênero</th>
+                            <th>Temporadas</th>
+                            <th>Sinopse</th>
+                            <th>Trailer</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if ($total === 0): ?>
+                            <tr>
+                                <td colspan="8">Nenhum anime encontrado.</td>
+                            </tr>
+                        <?php endif; ?>
+
+                        <?php while ($anime = mysqli_fetch_assoc($resultado)): ?>
+                            <tr>
+                                <td>
+                                    <?php if (caminho_capa($anime['imagem_capa']) !== ''): ?>
+                                        <img class="capa-mini" src="<?php echo esc(caminho_capa($anime['imagem_capa'])); ?>" alt="Capa de <?php echo esc($anime['titulo']); ?>">
+                                    <?php else: ?>
+                                        <div class="imagem-exemplo">Sem capa</div>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?php echo esc($anime['titulo']); ?></td>
+                                <td><?php echo esc($anime['estudio_nome']); ?></td>
+                                <td><span class="etiqueta"><?php echo esc($anime['genero']); ?></span></td>
+                                <td><?php echo (int)$anime['temporadas']; ?></td>
+                                <td class="sinopse-curta"><?php echo esc($anime['sinopse']); ?></td>
+                                <td>
+                                    <?php if ($anime['trailer_link'] !== ''): ?>
+                                        <a href="<?php echo esc($anime['trailer_link']); ?>" target="_blank" rel="noopener noreferrer">Assistir</a>
+                                    <?php else: ?>
+                                        —
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <a href="gerenciar_animes.php?editar=<?php echo (int)$anime['id']; ?>&amp;<?php echo esc($parametros_edicao); ?>">Editar</a> |
+                                    <form class="form-inline" action="excluir_anime.php" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este anime?');">
+                                        <input type="hidden" name="id" value="<?php echo (int)$anime['id']; ?>">
+                                        <?php campos_ocultos_retorno($filtros); ?>
+                                        <button type="submit" class="btn-link">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

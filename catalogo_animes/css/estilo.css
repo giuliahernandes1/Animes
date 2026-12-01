@@ -1,0 +1,583 @@
+/* ==========================================================
+   Catálogo de Animes - estilo.css
+   CSS3 puro fiel ao protótipo do Figma (Neo-Tokyo Cyberpunk)
+   ========================================================== */
+
+:root {
+    --cor-fundo: #131528;
+    --cor-card: rgba(20, 23, 46, 0.85);
+    --cor-input-fundo: #ffffff;
+    --cor-input-texto: #1a1c33;
+    --cor-texto: #ffffff;
+    --cor-texto-suave: #c7cceb;
+    --cor-rosa: #d81bd0;
+    --cor-azul-neon: #2b7fff;
+    --cor-botao-primario: #0066ff;
+    --cor-botao-hover: #0052cc;
+    --cor-borda: rgba(216, 27, 208, 0.65);
+    --cor-erro: #ff4d6d;
+    --cor-sucesso: #2ec4b6;
+
+    --fonte: "Montserrat", Arial, Helvetica, sans-serif;
+    --raio: 16px;
+    --raio-input: 12px;
+    --espaco: 1.5rem;
+    --largura-max: 1120px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--fonte);
+    line-height: 1.5;
+    color: var(--cor-texto);
+    background-color: var(--cor-fundo);
+    /* Camada mais transparente (0.45) para a cidade do Figma aparecer bem nítida */
+    background-image:
+        linear-gradient(180deg, rgba(16, 18, 36, 0.45) 0%, rgba(19, 21, 40, 0.65) 100%),
+        url("../imagens/fundo-neotokyo.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+h1, h2, h3 {
+    margin: 0 0 0.6rem;
+    line-height: 1.2;
+    font-weight: 800;
+}
+
+h1 {
+    font-size: 2.4rem;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+}
+
+h2 {
+    font-size: 1.45rem;
+}
+
+h3 {
+    font-size: 1.15rem;
+}
+
+p {
+    margin: 0 0 0.75rem;
+}
+
+a {
+    color: #6ea8ff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover,
+a:focus {
+    text-decoration: underline;
+}
+
+/* ---------- Cabeçalho e navegação ---------- */
+header {
+    max-width: var(--largura-max);
+    margin: 0 auto;
+    padding: 2rem var(--espaco) 1rem;
+    text-align: center;
+}
+
+header p {
+    color: var(--cor-texto);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    font-size: 1rem;
+}
+
+nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+nav a {
+    display: inline-block;
+    padding: 0.55rem 1.25rem;
+    border: 1.5px solid var(--cor-borda);
+    border-radius: 999px;
+    background-color: var(--cor-card);
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+nav a:hover,
+nav a:focus {
+    border-color: var(--cor-azul-neon);
+    box-shadow: 0 0 12px rgba(43, 127, 255, 0.45);
+    text-decoration: none;
+}
+
+nav a.link-ativo{
+    border-color: transparent;
+    background-image: linear-gradient(90deg, var(--cor-rosa), var(--cor-botao-primario));
+    box-shadow: 0 0 15px rgba(216, 27, 208, 0.55);
+}
+
+/* ---------- Conteúdo principal ---------- */
+main {
+    max-width: var(--largura-max);
+    margin: 0 auto;
+    padding: 1rem var(--espaco) 2.5rem;
+}
+
+main section {
+    margin-bottom: 1.75rem;
+    padding: 1.75rem;
+    border: 1.5px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background-color: var(--cor-card);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+main section h2 {
+    padding-bottom: 0.65rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1.5px solid rgba(216, 27, 208, 0.45);
+}
+
+/* ---------- Menu Principal (3 cartões lado a lado) ---------- */
+.grade-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+}
+
+/* ---------- Formulários (Campos brancos arredondados do Figma) ---------- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+form p {
+    margin: 0;
+}
+
+form br {
+    display: none;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--cor-texto);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="search"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid transparent;
+    border-radius: var(--raio-input);
+    background-color: var(--cor-input-fundo);
+    color: var(--cor-input-texto);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 95px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #7d83a6;
+    font-weight: 400;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--cor-rosa);
+    box-shadow: 0 0 0 3px rgba(216, 27, 208, 0.35);
+}
+
+input[type="file"] {
+    padding: 0.6rem 0.85rem;
+    cursor: pointer;
+}
+
+small {
+    color: var(--cor-texto-suave);
+    font-size: 0.78rem;
+}
+
+form.form-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.1rem;
+    align-items: end;
+}
+
+form.form-grade .campo-largo {
+    grid-column: 1 / -1;
+}
+
+.acoes-form {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* ---------- Botões ---------- */
+button {
+    padding: 0.75rem 1.8rem;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--cor-botao-primario);
+    color: #ffffff;
+    font-family: var(--fonte);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 102, 255, 0.45);
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover,
+button:focus {
+    background-color: var(--cor-botao-hover);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button[type="reset"],
+a.botao-cancelar {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border: 1.5px solid var(--cor-borda);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    background-image: none;
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+button[type="reset"]:hover,
+a.botao-cancelar:hover {
+    border-color: var(--cor-rosa);
+    background-color: rgba(255, 255, 255, 0.18);
+    text-decoration: none;
+}
+
+/* ---------- Tabelas ---------- */
+.tabela-responsiva {
+    overflow-x: auto;
+    border-radius: var(--raio-input);
+}
+
+table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 0 0.65rem;
+    font-size: 0.92rem;
+}
+
+th,
+td {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+}
+
+thead th {
+    color: var(--cor-texto);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1.5px solid rgba(216, 27, 208, 0.45);
+}
+
+tbody tr {
+    background-color: rgba(16, 19, 38, 0.88);
+    transition: background-color 0.2s;
+}
+
+tbody tr td:first-child {
+    border-top-left-radius: var(--raio-input);
+    border-bottom-left-radius: var(--raio-input);
+}
+
+tbody tr td:last-child {
+    border-top-right-radius: var(--raio-input);
+    border-bottom-right-radius: var(--raio-input);
+}
+
+tbody tr:hover {
+    background-color: rgba(43, 127, 255, 0.18);
+}
+
+img.capa-mini {
+    display: block;
+    width: 58px;
+    height: 80px;
+    object-fit: cover;
+    border: 1.5px solid var(--cor-rosa);
+    border-radius: 8px;
+}
+
+.imagem-exemplo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 80px;
+    border: 1.5px dashed var(--cor-rosa);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--cor-texto-suave);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.capa-atual {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+.etiqueta {
+    display: inline-block;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--cor-rosa);
+    border-radius: 999px;
+    background-color: rgba(216, 27, 208, 0.18);
+    color: #ff8ef9;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.sinopse-curta {
+    max-width: 260px;
+    color: var(--cor-texto-suave);
+    font-size: 0.85rem;
+}
+
+.info-resultado {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+/* ---------- Mensagens ---------- */
+.mensagem {
+    margin: 0 0 1.25rem;
+    padding: 0.95rem 1.2rem;
+    border-left: 5px solid var(--cor-azul-neon);
+    border-radius: var(--raio-input);
+    background-color: rgba(19, 22, 44, 0.95);
+    font-weight: 600;
+}
+
+.mensagem-sucesso {
+    border-left-color: var(--cor-sucesso);
+    color: #7bf1a8;
+}
+
+.mensagem-erro {
+    border-left-color: var(--cor-erro);
+    color: #ff8fa3;
+}
+
+.mensagem p {
+    margin: 0;
+}
+
+.mensagem ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+    font-weight: 400;
+}
+
+form.form-inline {
+    display: inline;
+}
+
+.btn-link {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: var(--cor-erro);
+    font-size: inherit;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.btn-link:hover {
+    background: none;
+    text-decoration: underline;
+}
+
+/* ---------- Login ---------- */
+main section.caixa-login {
+    max-width: 440px;
+    margin: 1.5rem auto;
+}
+
+main section.caixa-login .acoes-form button {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    nav ul {
+        flex-direction: column;
+    }
+
+    nav a {
+        width: 100%;
+        text-align: center;
+    }
+
+    main section {
+        padding: 1.2rem;
+    }
+
+    .acoes-form {
+        justify-content: stretch;
+    }
+
+    .acoes-form button,
+    .acoes-form a.botao-cancelar {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+
+/* ==========================================================
+   Tela Inicial (index.php) - Mesmo padrão das aulas
+   ========================================================== */
+
+body.pagina-inicial header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    text-align: left;
+    padding-top: 2.5rem;
+}
+
+body.pagina-inicial header h1 {
+    order: 1;
+}
+
+body.pagina-inicial header nav {
+    order: 2;
+    margin-left: auto;
+}
+
+body.pagina-inicial header p {
+    order: 3;
+    width: 100%;
+    margin-top: 0.4rem;
+}
+
+body.pagina-inicial nav ul {
+    margin: 0;
+}
+
+body.pagina-inicial .item-menu {
+    display: none;
+}
+
+body.pagina-inicial .link-sair {
+    padding: 0.35rem 1.1rem;
+    border: 1.5px solid #ff6a1f;
+    background-color: rgba(20, 23, 46, 0.85);
+    font-size: 0.8rem;
+}
+
+body.pagina-inicial main section {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+}
+
+a.cartao-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 235px;
+    padding: 1.8rem 1.5rem;
+    border: 2px solid #d81bd0;
+    border-bottom-color: #ff6a1f;
+    border-radius: 16px;
+    background-color: #16182c;
+    color: #ffffff;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+a.cartao-menu:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 32px rgba(216, 27, 208, 0.45);
+    text-decoration: none;
+}
+
+.icone-menu {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    margin-bottom: 0.9rem;
+}
+
+.icone-fundo-preto {
+    mix-blend-mode: lighten;
+}
+
+a.cartao-menu h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.35rem;
+}
+
+a.cartao-menu p {
+    font-size: 0.82rem;
+    color: #a3a7c9;
+    font-weight: 400;
+    margin: 0;
+}
